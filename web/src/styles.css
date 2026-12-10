@@ -1,0 +1,88 @@
+/* Palette désaturée : le neutre domine, la couleur est réservée au sens (statut). */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #1f2933;
+  --muted: #66707c;
+  --line: #e1e4e8;
+  --accent: #3e5c76; /* bleu acier désaturé */
+  --ok: #2f6f55;
+  --ok-bg: #e7f2ec;
+  --warn: #9a5b00;
+  --warn-bg: #fdf1dc;
+  --bad: #a8321f;
+  --bad-bg: #fbe7e3;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; }
+
+.layout { display: grid; grid-template-columns: 260px 1fr 340px; gap: 20px; padding: 20px; min-height: 100vh; align-items: start; }
+.empty { padding: 40px; color: var(--muted); }
+
+/* Liste des factures */
+.list h1 { font-size: 18px; margin: 0 0 4px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.card { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+.card.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.card-title { font-weight: 600; }
+.card-sub { color: var(--muted); font-size: 13px; }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; width: fit-content; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+
+.legend { margin-top: 18px; font-size: 12px; color: var(--muted); display: grid; gap: 6px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+
+/* La facture, disposée comme une facture papier */
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 28px 32px; }
+.sheet-head { display: flex; justify-content: space-between; gap: 24px; margin: 20px 0 24px; }
+.sheet-head .right { text-align: right; display: grid; gap: 2px; justify-items: end; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 6px; }
+
+.banner { border-radius: 8px; padding: 12px 16px; font-size: 14px; }
+.banner.ok { background: var(--ok-bg); color: var(--ok); }
+.banner.warn { background: var(--warn-bg); color: #5c3b00; border-left: 4px solid var(--warn); }
+.banner ul { margin: 8px 0 0; padding-left: 18px; }
+.banner li { margin: 3px 0; }
+.remarks { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.link { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(0,0,0,.25); }
+
+.lines { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lines th { text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border-bottom: 2px solid var(--ink); padding: 8px 6px; }
+.lines td { text-align: right; border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
+.lines .l { text-align: left; }
+
+.totals { margin: 20px 0 0 auto; width: 320px; display: grid; gap: 4px; }
+.total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.total-row.strong { border-top: 2px solid var(--ink); padding-top: 6px; font-weight: 700; font-size: 16px; }
+
+/* Une valeur : neutre si fiable, colorée sinon. Toujours cliquable pour voir sa source. */
+.value { background: none; border: 1px solid transparent; border-radius: 5px; padding: 2px 6px; cursor: pointer; text-align: inherit; }
+.value:hover { border-color: var(--line); }
+.value.big { font-size: 20px; font-weight: 700; padding-left: 0; }
+.value.a_verifier { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.value.illisible { background: var(--bad-bg); color: var(--bad); font-weight: 600; border: 1px dashed var(--bad); }
+.value.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Traçabilité */
+.source { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; position: sticky; top: 20px; }
+.source h2 { font-size: 15px; margin: 0 0 10px; }
+.muted { color: var(--muted); font-size: 13px; }
+blockquote { margin: 10px 0; padding: 8px 10px; background: var(--bg); border-left: 3px solid var(--accent); font-family: ui-monospace, monospace; font-size: 13px; white-space: pre-wrap; }
+.field-warning { color: var(--warn); font-size: 13px; margin: 4px 0; }
+.doc { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+.doc a { font-size: 13px; color: var(--accent); }
+.doc iframe { width: 100%; height: 420px; border: 1px solid var(--line); border-radius: 6px; margin-top: 8px; }
+.tiny { font-size: 11px; color: var(--muted); }
+
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .source { position: static; }
+}
