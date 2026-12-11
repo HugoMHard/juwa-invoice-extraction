@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mistralai/mistralai": "^1.10.0",
+    "@google/genai": "^3.9.0",
     "dotenv": "^16.4.7",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

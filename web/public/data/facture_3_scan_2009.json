@@ -1,0 +1,221 @@
+{
+  "source": {
+    "file": "facture_3_scan_2009.pdf",
+    "pages": 1,
+    "ocr_model": "gemini-3.5-flash",
+    "llm_model": "gemini-3.5-flash",
+    "extracted_at": "2026-12-11T16:23:58.350Z"
+  },
+  "status": "fiable",
+  "supplier_name": {
+    "value": "SARL ROULEMENTS & TRANSMISSIONS",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "SARL ROULEMENTS & TRANSMISSIONS",
+    "warnings": []
+  },
+  "invoice_number": {
+    "value": "09-1187",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "FACTURE No 09-1187",
+    "warnings": []
+  },
+  "invoice_date": {
+    "value": "2009-09-17",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "Date : 17/09/2009",
+    "warnings": []
+  },
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": {
+        "value": "Roulement a billes SKF 6208-2RS",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Roulement a billes SKF 6208-2RS",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 8,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "8",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 14.6,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "14,60",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 116.8,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "116,80",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Courroie trapezoidale SPZ 1250",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Courroie trapezoidale SPZ 1250",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 6,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "6",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 9.85,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "9,85",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 59.1,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "59,10",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Graisse lithium EP2 - cartouche 400g",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Graisse lithium EP2 - cartouche 400g",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 24,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "24",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 4.2,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "4,20",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 100.8,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "100,80",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Joint spi 45x62x8 nitrile",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Joint spi 45x62x8 nitrile",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 15,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "15",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 2.95,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "2,95",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 44.25,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "44,25",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Port et emballage",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Port et emballage",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 1,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "1",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 18,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "18,00",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 18,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "18,00",
+        "warnings": []
+      }
+    }
+  ],
+  "totals": {
+    "total_ht": {
+      "value": 338.95,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "TOTAL HT ........ 338,95",
+      "warnings": []
+    },
+    "vat_rate": {
+      "value": 19.6,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "TVA 19,6%",
+      "warnings": []
+    },
+    "vat_amount": {
+      "value": 66.43,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "TVA 19,6% ...... 66,43",
+      "warnings": []
+    },
+    "total_ttc": {
+      "value": 405.38,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "TOTAL TTC ...... 405,38 EUR",
+      "warnings": []
+    }
+  },
+  "warnings": [],
+  "document_remarks": [
+    "Annotation manuscrite : payé par cheque n 0064... le [illisible]/10",
+    "Texte barré : Votre commande : tel. du 10/09/2009 (M. Perret)",
+    "Tampon : COMPTABILISÉ"
+  ],
+  "ocr_text": "SARL ROULEMENTS & TRANSMISSIONS\nZ.I. des Chartinieres - 01120 Dagneux\nTel. 04 78 06 12 44 Fax 04 78 06 12 45\nSIRET 349 218 573 00027 - TVA FR23349218573\n\nClient :\nPAYR INDUSTRIE\nService Maintenance\n38300 BOURGOIN-JALLIEU\n\nFACTURE No 09-1187\nDate : 17/09/2009\n[manuscrit : payé par cheque n 0064... le [illisible]/10]\n[barré : Votre commande : tel. du 10/09/2009 (M. Perret)]\n\n| DESIGNATION | QTE | P.U. HT | TOTAL HT |\n| --- | --- | --- | --- |\n| Roulement a billes SKF 6208-2RS | 8 | 14,60 | 116,80 |\n| Courroie trapezoidale SPZ 1250 | 6 | 9,85 | 59,10 |\n| Graisse lithium EP2 - cartouche 400g | 24 | 4,20 | 100,80 |\n| Joint spi 45x62x8 nitrile | 15 | 2,95 | 44,25 |\n| Port et emballage | 1 | 18,00 | 18,00 |\n\nTOTAL HT ........ 338,95\nTVA 19,6% ...... 66,43\nTOTAL TTC ...... 405,38 EUR\n\n[tampon : COMPTABILISÉ]\n\nReglement : cheque a reception de facture.\nPenalites de retard : 1,5 fois le taux d'interet legal.\n\nRCS Bourg-en-Bresse B 349 218 573 - APE 4669B"
+}

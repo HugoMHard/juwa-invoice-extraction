@@ -1,25 +1,34 @@
 import { readFile } from "node:fs/promises";
-import { Mistral } from "@mistralai/mistralai";
+import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { LlmInvoice } from "./schema.ts";
 
-export const OCR_MODEL = process.env.MISTRAL_OCR_MODEL ?? "mistral-ocr-latest";
-export const LLM_MODEL = process.env.MISTRAL_LLM_MODEL ?? "mistral-medium-latest";
+export const OCR_MODEL = process.env.GEMINI_OCR_MODEL ?? "gemini-3.5-flash";
+export const LLM_MODEL = process.env.GEMINI_LLM_MODEL ?? "gemini-3.5-flash";
 
-function client(): Mistral {
-  const apiKey = process.env.MISTRAL_API_KEY;
-  if (!apiKey) throw new Error("MISTRAL_API_KEY manquante : copiez .env.example en .env et renseignez la clé.");
-  return new Mistral({ apiKey });
+function client(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY manquante : copiez .env.example en .env et renseignez la clé.");
+  return new GoogleGenAI({ apiKey });
 }
 
-/** Étape 1 : OCR. Le PDF est envoyé en base64 (pas de stockage côté Mistral). */
+const PAGE_SEP = "=====PAGE=====";
+
+const OCR_PROMPT = `Transcris fidèlement ce document PDF en markdown, page par page, en séparant les pages par une ligne contenant exactement ${PAGE_SEP}.
+Règles : recopie tout le texte visible tel quel, sans corriger, sans résumer, sans calculer. Garde les tableaux en tableaux markdown.
+Annotation manuscrite, tampon ou texte barré : transcris-le entre crochets, par exemple [manuscrit : ...]. Texte illisible : [illisible]. N'invente rien.`;
+
+/** Étape 1 : lecture du PDF par le modèle (vision), le PDF est envoyé en base64 sans stockage côté Google. */
 export async function ocrPdf(path: string): Promise<{ pages: string[]; model: string }> {
-  const b64 = (await readFile(path)).toString("base64");
-  const res = await client().ocr.process({
+  const data = (await readFile(path)).toString("base64");
+  const res = await client().models.generateContent({
     model: OCR_MODEL,
-    document: { type: "document_url", documentUrl: `data:application/pdf;base64,${b64}` },
+    contents: [{ role: "user", parts: [{ inlineData: { mimeType: "application/pdf", data } }, { text: OCR_PROMPT }] }],
+    config: { temperature: 0 },
   });
-  return { pages: res.pages.map((p) => p.markdown), model: res.model };
+  const pages = (res.text ?? "").split(PAGE_SEP).map((p) => p.trim()).filter(Boolean);
+  if (pages.length === 0) throw new Error("Lecture du PDF : réponse vide.");
+  return { pages, model: OCR_MODEL };
 }
 
 const SYSTEM_PROMPT = `Tu extrais les données d'une facture fournisseur à partir du texte OCR fourni.
@@ -51,24 +60,23 @@ function toStrictJsonSchema(schema: z.ZodType): Record<string, unknown> {
 
 /** Étape 2 : LLM en sortie structurée, puis validation Zod (avec 2 relances max si le JSON est invalide). */
 export async function extractInvoice(ocrText: string): Promise<LlmInvoice> {
-  const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
-    { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: `Texte OCR de la facture :\n\n${ocrText}` },
+  const contents: { role: "user" | "model"; parts: { text: string }[] }[] = [
+    { role: "user", parts: [{ text: `Texte OCR de la facture :\n\n${ocrText}` }] },
   ];
   const jsonSchema = toStrictJsonSchema(LlmInvoice);
 
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await client().chat.complete({
+    const res = await client().models.generateContent({
       model: LLM_MODEL,
-      temperature: 0,
-      messages,
-      responseFormat: {
-        type: "json_schema",
-        jsonSchema: { name: "invoice", schemaDefinition: jsonSchema, strict: true },
+      contents,
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        temperature: 0,
+        responseMimeType: "application/json",
+        responseJsonSchema: jsonSchema,
       },
     });
-    const raw = res.choices?.[0]?.message?.content;
-    const text = typeof raw === "string" ? raw : (raw ?? []).map((c) => ("text" in c ? c.text : "")).join("");
+    const text = res.text ?? "";
 
     let parsed: unknown;
     try {
@@ -81,8 +89,8 @@ export async function extractInvoice(ocrText: string): Promise<LlmInvoice> {
 
     const errors = parsed === undefined ? "JSON invalide" : z.prettifyError(result.error);
     console.warn(`  ↻ sortie non conforme au schéma (essai ${attempt}/3) : ${errors.split("\n")[0]}`);
-    messages.push({ role: "assistant", content: text });
-    messages.push({ role: "user", content: `Ta sortie ne respecte pas le schéma :\n${errors}\nCorrige-la sans inventer de valeur.` });
+    contents.push({ role: "model", parts: [{ text }] });
+    contents.push({ role: "user", parts: [{ text: `Ta sortie ne respecte pas le schéma :\n${errors}\nCorrige-la sans inventer de valeur.` }] });
   }
   throw new Error("Le modèle n'a pas produit de sortie conforme après 3 essais.");
 }

@@ -1,5 +1,5 @@
 /**
- * Pipeline B1 : PDF -> OCR (Mistral OCR) -> LLM structured output -> Zod -> contrôles -> JSON
+ * Pipeline B1 : PDF -> lecture OCR (Gemini) -> LLM structured output -> Zod -> contrôles -> JSON
  * Usage : npm run extract [-- fichier1.pdf fichier2.pdf ...]   (par défaut : invoices/*.pdf)
  */
 import "dotenv/config";
@@ -7,7 +7,7 @@ import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import { checkInvoice } from "./checks.ts";
-import { extractInvoice, LLM_MODEL, OCR_MODEL, ocrPdf } from "./mistral.ts";
+import { extractInvoice, LLM_MODEL, OCR_MODEL, ocrPdf } from "./gemini.ts";
 import { InvoiceResult, type AnyField } from "./schema.ts";
 
 const OUT_DIR = "out";

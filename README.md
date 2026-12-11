@@ -1,16 +1,16 @@
 # Extraction de factures : pipeline (B1) et interface (B2)
 
 ```
-PDF ──► Mistral OCR ──► texte (markdown) ──► LLM en sortie structurée (schéma JSON) ──► Zod ──► contrôles en code ──► JSON ──► interface
+PDF ──► lecture OCR (Gemini) ──► texte (markdown) ──► LLM en sortie structurée (schéma JSON) ──► Zod ──► contrôles en code ──► JSON ──► interface
 ```
 
 ## Setup (moins de 5 minutes)
 
-Prérequis : Node.js 20 ou plus, et une clé API Mistral ([console.mistral.ai](https://console.mistral.ai/api-keys)).
+Prérequis : Node.js 20 ou plus, et une clé API Gemini gratuite ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 
 ```bash
 npm install
-cp .env.example .env        # puis renseigner MISTRAL_API_KEY dans .env (jamais commité)
+cp .env.example .env        # puis renseigner GEMINI_API_KEY dans .env (jamais commité)
 npm run extract             # traite invoices/*.pdf et affiche le résultat dans le terminal
 npm run dev                 # ouvre l'interface sur http://localhost:5173
 ```
@@ -21,8 +21,8 @@ Pour traiter un autre document : `npm run extract -- chemin/vers/facture.pdf`, p
 
 | Étape | Fichier | Rôle |
 |---|---|---|
-| 1. OCR | `mistral.ts` | Mistral OCR lit le PDF comme une image : il fonctionne sur les scans et sur les PDF dont la couche texte est corrompue (facture 4). Le résultat est mis en cache dans `out/`. |
-| 2. Sortie structurée | `mistral.ts` | Le LLM reçoit le texte et un schéma JSON strict (généré depuis Zod). Pour chaque champ, il rend la valeur, **l'extrait du texte d'où elle vient** et un **doute** éventuel. Si la sortie est invalide : 2 relances maximum, avec l'erreur. |
+| 1. OCR | `gemini.ts` | Le modèle lit le PDF comme une image : il fonctionne sur les scans et sur les PDF dont la couche texte est corrompue (facture 4). Le résultat est mis en cache dans `out/`. |
+| 2. Sortie structurée | `gemini.ts` | Le LLM reçoit le texte et un schéma JSON strict (généré depuis Zod). Pour chaque champ, il rend la valeur, **l'extrait du texte d'où elle vient** et un **doute** éventuel. Si la sortie est invalide : 2 relances maximum, avec l'erreur. |
 | 3. Validation | `schema.ts` | Zod valide la sortie du LLM, puis le JSON final. |
 | 4. Contrôles | `checks.ts` | Contrôles **déterministes, en code** (pas un second LLM). |
 
@@ -61,15 +61,15 @@ Une seule page en React et TypeScript, qui lit les JSON produits par le pipeline
   Chaque statut est aussi indiqué par une icône, pas seulement par la couleur. Un bandeau en haut liste les points à vérifier, et un clic mène au champ concerné.
 - **Traçabilité** : un clic sur une valeur affiche le passage du document d'où elle vient, à côté du PDF d'origine.
 
-## Choix du modèle : Mistral
+## Choix du modèle : Gemini
 
-- **Hébergement en UE**, cadre RGPD : un argument direct pour un DSI. Les données API ne servent pas à entraîner les modèles, selon les conditions de Mistral, à revérifier avant un engagement client.
-- **Un modèle OCR dédié** qui lit les scans et les tableaux, plus la **sortie structurée** sur schéma JSON.
-- **Coût :** quelques centimes pour ces 4 factures.
-- **Modèles configurables** dans `.env`. Ici on utilise `*-latest` pour le prototype ; en production, on figerait une version datée et on relancerait un jeu de test avant chaque changement.
+- **Gratuit pour le test** : la clé Google AI Studio ne demande pas de carte bancaire. Sur ce palier gratuit, Google peut utiliser les données envoyées : à ne pas utiliser avec de vraies factures. Ici les 4 factures sont fictives.
+- **Un seul modèle** lit le PDF (vision) puis produit une **sortie structurée** sur schéma JSON.
+- **Pour un client réel** : passer en offre payante (données non utilisées pour l'entraînement) ou prendre un modèle hébergé dans l'UE (Mistral, Azure OpenAI en région UE). Seul `pipeline/gemini.ts` change.
+- **Modèles configurables** dans `.env`. En production, on figerait une version datée et on relancerait un jeu de test avant chaque changement.
 
 ## Limites connues
 
-- Mistral OCR ne fournit pas de score de confiance par caractère. La fiabilité repose sur l'ancrage, les doutes du modèle et l'arithmétique. Une erreur de lecture cohérente partout (même chiffre mal lu à deux endroits) pourrait passer.
+- La lecture OCR ne fournit pas de score de confiance par caractère. La fiabilité repose sur l'ancrage, les doutes du modèle et l'arithmétique. Une erreur de lecture cohérente partout (même chiffre mal lu à deux endroits) pourrait passer.
 - L'ancrage des textes (fournisseur, désignations) se fait par recouvrement de mots, il est moins strict que pour les nombres.
 - Une seule devise (EUR) est gérée dans l'affichage.
