@@ -6,7 +6,8 @@
     "extract": "tsx pipeline/cli.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test pipeline/checks.test.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

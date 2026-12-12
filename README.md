@@ -34,6 +34,7 @@ npm run dev
 - **Voir l'interface sans clé API :** les résultats des 4 factures d'exemple sont déjà dans le dépôt, `npm install` puis `npm run dev` suffisent.
 - **Traiter un autre document :** `npm run extract -- chemin/vers/facture.pdf`, puis recharger l'interface.
 - **Vérifier le typage :** `npm run typecheck`.
+- **Tests hors ligne (aucun appel API) :** `npm test`. Ils vérifient les règles de sûreté : valeur inventée mise à `null`, doute du modèle, erreur de calcul signalée, facture cohérente sans avertissement.
 
 ## Fournisseurs d'IA et reprise sur erreur
 
