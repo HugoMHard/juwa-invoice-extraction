@@ -34,7 +34,7 @@ npm run dev
 - **Voir l'interface sans clé API :** les résultats des 4 factures d'exemple sont déjà dans le dépôt, `npm install` puis `npm run dev` suffisent.
 - **Traiter un autre document :** `npm run extract -- chemin/vers/facture.pdf`, puis recharger l'interface.
 - **Vérifier le typage :** `npm run typecheck`.
-- **Tests hors ligne (aucun appel API) :** `npm test`. Ils vérifient les règles de sûreté : valeur inventée mise à `null`, doute du modèle, erreur de calcul signalée, facture cohérente sans avertissement.
+- **Tests hors ligne (aucun appel API) :** `npm test`. Ils vérifient les règles de sûreté (valeur inventée mise à `null`, doute du modèle, erreur de calcul, avoir, format de nombre anglais, date inversée, TVA à 0, devise étrangère) et la reprise sur erreur (quota, délai, clé invalide).
 
 ## Fournisseurs d'IA et reprise sur erreur
 
@@ -44,7 +44,9 @@ npm run dev
 - **Résultat déjà obtenu pour ce PDF** (dossier `cache/`, identifié par l'empreinte SHA-256 du fichier, donc indépendant du nom) : il est servi tout de suite, et l'interface affiche un bandeau « Résultat du cache » avec sa date.
 - **Pas de résultat en cache :** nouvel essai après 20, 40 puis 60 s (limite de débit), puis échec explicite. Une erreur de configuration (clé invalide, modèle inconnu) ou un quota journalier épuisé n'est pas réessayée.
 
-Un résultat n'est écrit dans le cache que s'il a passé la validation du schéma.
+Un résultat n'est écrit dans le cache que s'il a passé la validation du schéma. Un cache illisible est ignoré. Si une facture échoue, le script se termine avec le code 1.
+
+**Confidentialité :** les documents que tu traites (`web/public/pdfs/`, `web/public/data/`, `cache/`) sont ignorés par git, sauf les 4 exemples. Ils ne partent pas sur GitHub par accident.
 
 Statut : le pipeline a été vérifié de bout en bout avec un seul fournisseur. Les trois autres suivent la même interface mais n'ont pas été exécutés avec une clé réelle : leurs modèles par défaut sont à confirmer.
 

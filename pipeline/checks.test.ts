@@ -70,3 +70,80 @@ test("facture cohérente : fiable, aucun avertissement", () => {
   assert.deepEqual(r.warnings, []);
   assert.equal(r.status, "fiable");
 });
+
+// ---- Cas réels piégeux relevés lors de l'audit ----
+const mk = (o: Partial<LlmInvoice>, ocr: string) => checkInvoice({ ...base(), ...o }, ocr, source);
+const nullCount = (r: ReturnType<typeof checkInvoice>) =>
+  [r.totals.total_ht, r.totals.vat_amount, r.totals.total_ttc, ...r.lines.flatMap((l) => [l.unit_price, l.line_total])].filter((x) => x.value === null).length;
+
+test("avoir : les montants négatifs sont lus, pas écartés", () => {
+  const ocr = "ATELIER TEST SAS\nAvoir F-001 du 12/06/2026\nVérin | 1 | -100,00 | -100,00\nTotal HT -100,00\nTVA 20 % -20,00\nTotal TTC -120,00";
+  const line = { description: f("Vérin", "Vérin"), quantity: f(1, "1"), unit_price: f(-100, "-100,00"), line_total: f(-100, "-100,00") };
+  const r = mk({ lines: [line], total_ht: f(-100, "-100,00"), vat_amount: f(-20, "-20,00"), total_ttc: f(-120, "-120,00") }, ocr);
+  assert.equal(nullCount(r), 0);
+  assert.deepEqual(r.warnings, []);
+});
+
+test("un signe inventé est détecté : le texte dit 100, le modèle renvoie -100", () => {
+  const ocr = OCR.replace("462,00 €", "120,00 €");
+  const r = mk({ total_ttc: f(-120, "120,00 €") }, ocr);
+  assert.equal(r.totals.total_ttc.value, null);
+});
+
+test("format anglais 1,000.00 : lu et vérifié", () => {
+  const ocr = "ACME LLC\nInvoice F-001 12/06/2026\nItem | 1 | 1,000.00 | 1,000.00\nTotal 1,000.00\nVAT 20 % 200.00\nTotal due 1,200.00";
+  const line = { description: f("Item", "Item"), quantity: f(1, "1"), unit_price: f(1000, "1,000.00"), line_total: f(1000, "1,000.00") };
+  const r = mk({ supplier_name: f("ACME LLC", "ACME LLC"), lines: [line], total_ht: f(1000, "1,000.00"), vat_amount: f(200, "200.00"), total_ttc: f(1200, "1,200.00") }, ocr);
+  assert.equal(nullCount(r), 0);
+  assert.deepEqual(r.warnings, []);
+});
+
+test("date inversée (jour/mois) : valeur écartée, lecture de l'extrait proposée", () => {
+  const r = mk({ invoice_date: f("2026-12-06", "12/06/2026") }, OCR);
+  assert.equal(r.invoice_date.value, null);
+  assert.equal(r.invoice_date.candidate, "2026-06-12");
+  assert.equal(r.invoice_date.status, "a_verifier");
+});
+
+test("date en toutes lettres cohérente avec l'extrait : acceptée", () => {
+  const r = mk({ invoice_date: f("2026-06-12", "12 juin 2026") }, OCR.replace("12/06/2026", "12 juin 2026"));
+  assert.equal(r.invoice_date.value, "2026-06-12");
+  assert.equal(r.invoice_date.status, "fiable");
+});
+
+test("franchise en base : TVA à 0 acceptée quand la mention est dans le texte", () => {
+  const ocr = "ATELIER TEST SAS\nFacture F-001 du 12/06/2026\nVérin | 1 | 100,00 | 100,00\nTotal HT 100,00\nTVA non applicable, art. 293 B du CGI\nTotal TTC 100,00";
+  const line = { description: f("Vérin", "Vérin"), quantity: f(1, "1"), unit_price: f(100, "100,00"), line_total: f(100, "100,00") };
+  const r = mk({ lines: [line], total_ht: f(100, "100,00"), vat_rate: f(0, "TVA non applicable"), vat_amount: f(0, "TVA non applicable"), total_ttc: f(100, "100,00") }, ocr);
+  assert.deepEqual(r.warnings, []);
+});
+
+test("TVA à 0 sans aucune mention dans le texte : toujours écartée", () => {
+  const r = mk({ vat_amount: f(0, "0") }, OCR.replace("77,00 €", "x"));
+  assert.equal(r.totals.vat_amount.value, null);
+});
+
+test("devise étrangère : avertissement", () => {
+  const r = mk({ currency: "USD" }, OCR);
+  assert.ok(r.warnings.some((w) => w.path === "currency"));
+});
+
+// ---- Reprise sur erreur (cli.ts) ----
+import { decide } from "./errors.ts";
+const apiError = (status: number, message = "") => Object.assign(new Error(message), { status });
+
+test("quota journalier épuisé avec un résultat en cache : on bascule sur le cache", () => {
+  assert.equal(decide(apiError(429, "Quota exceeded ... PerDay ..."), true), "fallback");
+});
+test("quota journalier épuisé sans cache : échec immédiat, pas d'attente inutile", () => {
+  assert.equal(decide(apiError(429, "Quota exceeded ... PerDay ..."), false), "fail");
+});
+test("limite de débit ponctuelle sans cache : nouvel essai", () => {
+  assert.equal(decide(apiError(429, "rate limit"), false), "retry");
+});
+test("délai dépassé avec cache : bascule", () => {
+  assert.equal(decide(Object.assign(new Error("aborted"), { name: "TimeoutError" }), true), "fallback");
+});
+test("clé invalide : échec, même avec un cache (ne pas masquer une panne de configuration)", () => {
+  assert.equal(decide(apiError(401, "invalid key"), true), "fail");
+});

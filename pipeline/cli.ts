@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { checkInvoice } from "./checks.ts";
+import { decide } from "./errors.ts";
 import { extractInvoice } from "./llm.ts";
 import { API_TIMEOUT_S, pickProvider, type Provider } from "./providers.ts";
 import { InvoiceResult, type AnyField } from "./schema.ts";
@@ -54,10 +55,6 @@ async function extractLive(provider: Provider, path: string): Promise<InvoiceRes
 }
 
 const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
-// Erreurs de configuration (clé, modèle, requête) : réessayer ne servirait à rien.
-const isFatal = (err: unknown) =>
-  [400, 401, 403, 404].includes((err as { status?: number }).status ?? 0) || /PerDay|per day/i.test((err as Error).message); // quota journalier : attendre 20-60 s ne sert à rien
-
 /**
  * On passe toujours par l'API (pour une démo en direct). Si elle échoue ou ne répond pas à temps :
  *  - un résultat en cache existe pour ce fichier -> on le sert tout de suite, signalé comme tel ;
@@ -65,7 +62,14 @@ const isFatal = (err: unknown) =>
  */
 async function processFile(provider: Provider, path: string): Promise<InvoiceResult> {
   const cachePath = join(CACHE_DIR, `${await fileId(path)}.json`);
-  const cached = existsSync(cachePath) ? InvoiceResult.parse(JSON.parse(await readFile(cachePath, "utf8"))) : null;
+  let cached: InvoiceResult | null = null;
+  if (existsSync(cachePath)) {
+    try {
+      cached = InvoiceResult.parse(JSON.parse(await readFile(cachePath, "utf8")));
+    } catch {
+      console.log(c.dim("  cache illisible (ancien schéma ?) : ignoré"));
+    }
+  }
   const delays = cached ? [] : [20, 40, 60];
 
   for (let attempt = 0; ; attempt++) {
@@ -75,12 +79,18 @@ async function processFile(provider: Provider, path: string): Promise<InvoiceRes
       await writeFile(cachePath, JSON.stringify(result, null, 2));
       return result;
     } catch (err) {
-      const reason = (err as Error).name === "TimeoutError" || (err as Error).name === "AbortError" ? `pas de réponse en ${API_TIMEOUT_S} s` : (err as Error).message.slice(0, 160);
-      if (cached && !isFatal(err)) {
+      const status = (err as { status?: number }).status;
+      const reason =
+        (err as Error).name === "TimeoutError" || (err as Error).name === "AbortError" ? `pas de réponse en ${API_TIMEOUT_S} s`
+        : status === 429 ? "quota de requêtes atteint"
+        : status && status >= 500 ? `service indisponible (HTTP ${status})`
+        : (err as Error).message.slice(0, 160);
+      const action = decide(err, cached !== null);
+      if (cached && action === "fallback") {
         console.log(c.orange(`  ↩ API indisponible (${reason}) : résultat du cache (${cached.source.extracted_at.slice(0, 16).replace("T", " ")})`));
         return { ...cached, source: { ...cached.source, fallback_reason: reason } };
       }
-      if (isFatal(err) || attempt >= delays.length) throw err;
+      if (action === "fail" || attempt >= delays.length) throw err;
       console.log(c.orange(`  ↻ API indisponible (${reason}) : nouvel essai dans ${delays[attempt]} s`));
       await wait(delays[attempt]!);
     }
@@ -114,6 +124,7 @@ async function main() {
   const provider = pickProvider();
   console.log(c.dim(`Fournisseur : ${provider.name} (OCR ${provider.ocrModel}, LLM ${provider.llmModel})`));
 
+  let failed = 0;
   for (const file of files) {
     console.log(c.bold(`\n▶ ${basename(file)}`));
     try {
@@ -126,9 +137,11 @@ async function main() {
       await copyFile(file, join(WEB_PDFS, basename(file)));
       index.add(`${name}.json`);
     } catch (err) {
+      failed++;
       console.error(c.red(`  ✖ échec : ${(err as Error).message}`));
     }
   }
+  if (failed > 0) process.exitCode = 1; // un script ou une CI doit voir l'échec
   await writeFile(indexPath, JSON.stringify([...index].sort(), null, 2));
   console.log(c.dim(`\nJSON écrits dans ${OUT_DIR}/ et ${WEB_DATA}/ (interface : npm run dev)`));
 }

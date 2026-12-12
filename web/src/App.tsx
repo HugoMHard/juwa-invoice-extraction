@@ -4,7 +4,15 @@ import type { AnyField, InvoiceResult } from "../../pipeline/schema.ts";
 /** Champ sélectionné : son chemin (ex. "lines[1].line_total"), son libellé et son contenu. */
 type Selection = { path: string; label: string; field: AnyField } | null;
 
-const money = (n: number) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+let displayCurrency = "EUR"; // devise de la facture affichée (renseignée au rendu de App)
+const money = (n: number, cur: string | null = displayCurrency) => {
+  const code = cur?.toUpperCase() || "EUR";
+  try {
+    return n.toLocaleString("fr-FR", { style: "currency", currency: code });
+  } catch {
+    return `${num(n)} ${code}`; // code de devise inconnu
+  }
+};
 const num = (n: number) => n.toLocaleString("fr-FR");
 const date = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
@@ -32,6 +40,7 @@ export default function App() {
   if (invoices.length === 0) return <p className="empty">Chargement…</p>;
 
   const inv = invoices[current]!;
+  displayCurrency = inv.currency?.toUpperCase() || "EUR";
   const select = (path: string, label: string, field: AnyField) => setSelection({ path, label, field });
 
   return (
@@ -50,7 +59,7 @@ export default function App() {
           >
             <span className="card-title">{it.supplier_name.value ?? it.supplier_name.candidate ?? "Fournisseur non lisible"}</span>
             <span className="card-sub">
-              {it.totals.total_ttc.value !== null ? money(it.totals.total_ttc.value) : "Montant à vérifier"}
+              {it.totals.total_ttc.value !== null ? money(it.totals.total_ttc.value, it.currency) : "Montant à vérifier"}
             </span>
             <StatusPill count={it.warnings.length} />
           </button>

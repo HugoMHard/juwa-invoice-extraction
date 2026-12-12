@@ -2,3 +2,21 @@ node_modules/
 dist/
 .env
 out/
+
+# Documents traités : jamais publiés (confidentialité). Seuls les 4 exemples fournis sont versionnés.
+web/public/pdfs/*
+web/public/data/*
+cache/*
+!web/public/data/index.json
+!web/public/pdfs/facture_1_meca_precision.pdf
+!web/public/data/facture_1_meca_precision.json
+!cache/93f2f102f057.json
+!web/public/pdfs/facture_2_studio_botanica.pdf
+!web/public/data/facture_2_studio_botanica.json
+!cache/87ac2968f982.json
+!web/public/pdfs/facture_3_scan_2009.pdf
+!web/public/data/facture_3_scan_2009.json
+!cache/d302ad2d80d7.json
+!web/public/pdfs/facture_4_hydrofluid_encodage.pdf
+!web/public/data/facture_4_hydrofluid_encodage.json
+!cache/3d5f27db88cf.json

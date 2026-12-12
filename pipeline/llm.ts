@@ -10,7 +10,8 @@ PRINCIPES
 3. evidence : recopie mot pour mot un extrait court du texte OCR contenant la valeur.
 4. Recopie les montants tels qu'imprimés, même s'ils te semblent faux : ne corrige pas les erreurs de calcul du document.
 5. Nombres : notation décimale avec un point (1944.5). Dates : AAAA-MM-JJ ; une date JJ/MM/AA se lit jour/mois/année.
-6. lines = uniquement les produits ou services facturés (frais de port inclus s'ils forment une ligne), jamais les lignes de total.
+6. TVA non applicable (franchise en base, autoliquidation, export hors UE, mention "art. 293 B") : vat_rate = 0 et vat_amount = 0, avec la mention comme evidence. Avoir ou note de crédit : montants négatifs, avec leur signe.
+7. lines = uniquement les produits ou services facturés (frais de port inclus s'ils forment une ligne), jamais les lignes de total.
 
 QUAND RENSEIGNER "doubt"
 Un doute ne se déclare que si deux lectures plausibles donneraient une valeur DIFFÉRENTE (un chiffre abîmé, un texte recouvert par une annotation, un montant ambigu). Dans ce cas donne ta meilleure lecture et décris le doute.

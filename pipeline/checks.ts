@@ -24,20 +24,45 @@ export function normalize(s: string): string {
     .trim();
 }
 
-/** Tous les nombres présents dans un texte, lus au format français ou anglais. */
+/**
+ * Tous les nombres présents dans un texte, au format français (1 234,56 ; 1.234,56) ou anglais (1,234.56),
+ * avec leur signe : "-100,00", "−100,00" ou "(100,00)" sont négatifs (avoir).
+ */
 export function numbersIn(text: string): number[] {
   const out: number[] = [];
-  const parse = (raw: string) => {
-    let s = raw.replace(/[\s  ]/g, "");
+  const toNumber = (raw: string): number[] => {
+    let s = raw.replace(/[\s\u00a0\u202f]/g, "");
+    const alt: number[] = [];
+    if (/^\d{1,3}(,\d{3})+$/.test(s)) alt.push(Number(s.replace(/,/g, ""))); // "1,234" : anglais (1234) ou français (1,234)
     if (s.includes(",") && s.includes(".")) s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
     else s = s.replace(",", ".");
-    const n = Number(s);
-    if (Number.isFinite(n)) out.push(n);
+    return [Number(s), ...alt].filter(Number.isFinite);
   };
-  // lecture « groupée » (1 944,00) puis lecture mot à mot (4 | 486,00)
-  for (const m of text.matchAll(/\d{1,3}(?:[   .]\d{3})+(?:,\d+)?/g)) parse(m[0]);
-  for (const m of text.matchAll(/\d+(?:[.,]\d+)?/g)) parse(m[0]);
+  const sign = (i: number, len: number) => {
+    const prev = text[i - 1], before = text[i - 2];
+    const minus = (prev === "-" || prev === "−") && (i < 2 || /[\s|(:]/.test(before ?? ""));
+    return minus || (prev === "(" && text[i + len] === ")") ? -1 : 1;
+  };
+  // lectures « groupées » (1 944,00 / 1,944.00) puis lecture mot à mot (4 | 486,00)
+  for (const re of [/\d{1,3}(?:[ \u00a0\u202f.]\d{3})+(?:,\d+)?/g, /\d{1,3}(?:,\d{3})+(?:\.\d+)?/g, /\d+(?:[.,]\d+)?/g]) {
+    for (const m of text.matchAll(re)) for (const n of toNumber(m[0])) out.push(n * sign(m.index!, m[0].length));
+  }
   return out;
+}
+
+const MONTHS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+
+/** Relit une date dans l'extrait cité par le modèle (jour avant mois, usage français). null si illisible. */
+export function dateInEvidence(evidence: string): string | null {
+  const e = normalize(evidence);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  let m = e.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = e.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/);
+  if (m) return `${m[3]!.length === 2 ? 2000 + Number(m[3]) : m[3]}-${pad(Number(m[2]))}-${pad(Number(m[1]))}`;
+  m = e.match(/(\d{1,2})(?:er)? ([a-z]+) (\d{4})/);
+  const mi = m ? MONTHS.indexOf(m[2]!) : -1;
+  return m && mi >= 0 ? `${m[3]}-${pad(mi + 1)}-${pad(Number(m[1]))}` : null;
 }
 
 function tokenCoverage(needle: string, haystack: string): number {
@@ -84,7 +109,10 @@ function buildField<T extends string | number>(
 
   // a) ancrage dans le texte OCR
   let grounded: boolean;
-  if (kind === "number") grounded = ocrNumbers.some((n) => Math.abs(n - (f.value as number)) < 0.005);
+  if (kind === "number")
+    grounded =
+      ocrNumbers.some((n) => Math.abs(n - (f.value as number)) < 0.005) ||
+      (f.value === 0 && /non applicable|293 ?b|franchise|exon[eé]r|autoliquidation/i.test(ocr)); // TVA à 0 : souvent écrite en toutes lettres
   else if (kind === "date") grounded = isRealIsoDate(f.value as string) && !!f.evidence && tokenCoverage(f.evidence, ocr) >= 0.8;
   else grounded = tokenCoverage(f.value as string, ocr) >= 0.8;
 
@@ -93,6 +121,17 @@ function buildField<T extends string | number>(
     out.evidence = null;
     flag("illisible", "valeur introuvable dans le texte lu : écartée pour ne pas risquer une invention");
     return out;
+  }
+
+  // a bis) une date doit correspondre à l'extrait cité (jour/mois inversés, année erronée...)
+  if (kind === "date" && f.evidence) {
+    const read = dateInEvidence(f.evidence);
+    if (read && read !== f.value) {
+      out.candidate = read as T;
+      out.value = null;
+      flag("a_verifier", `la date proposée (${f.value}) ne correspond pas à l'extrait « ${f.evidence} » (lu : ${read})`);
+      return out;
+    }
   }
 
   // b) doute exprimé par le modèle : on ne publie pas la valeur, on la propose
@@ -166,6 +205,9 @@ export function checkInvoice(
   if (ht !== null && vat !== null && ttc !== null && Math.abs(ht + vat - ttc) > TOL) {
     inconsistent("totals.total_ttc", totals.total_ttc,
       `${fmt(ht)} + ${fmt(vat)} = ${fmt(ht + vat)}, mais le total TTC indiqué est ${fmt(ttc)}`);
+  }
+  if (llm.currency && llm.currency.toUpperCase() !== "EUR") {
+    warnings.push({ path: "currency", level: "a_verifier", message: `Devise ${llm.currency} : les montants sont affichés dans cette devise, à vérifier` });
   }
   if (llm.lines.length === 0) {
     warnings.push({ path: "lines", level: "illisible", message: "Aucune ligne de produit n'a pu être lue" });
