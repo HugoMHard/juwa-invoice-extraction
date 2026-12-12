@@ -59,6 +59,12 @@ export default function App() {
       </aside>
 
       <main className="sheet">
+        {inv.source.fallback_reason && (
+          <div className="banner warn">
+            ↩ Résultat du cache : l'API n'a pas répondu ({inv.source.fallback_reason}). Ces valeurs viennent de la lecture du{" "}
+            {new Date(inv.source.extracted_at).toLocaleString("fr-FR")}.
+          </div>
+        )}
         <Banner inv={inv} onPick={(path) => pickByPath(inv, path, select)} />
 
         <header className="sheet-head">

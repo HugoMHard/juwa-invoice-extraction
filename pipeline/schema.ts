@@ -90,6 +90,8 @@ export const InvoiceResult = z.object({
     ocr_model: z.string(),
     llm_model: z.string(),
     extracted_at: z.string(),
+    /** Présent si l'API n'a pas répondu : ce résultat vient du cache (extraction précédente du même fichier). */
+    fallback_reason: z.string().optional(),
   }),
   status: z.enum(["fiable", "a_verifier"]),
   supplier_name: TextField,

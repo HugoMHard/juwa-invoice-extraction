@@ -4,7 +4,7 @@
     "pages": 1,
     "ocr_model": "gemini-3.5-flash",
     "llm_model": "gemini-3.5-flash",
-    "extracted_at": "2026-12-11T16:28:21.460Z"
+    "extracted_at": "2026-12-12T19:39:31.619Z"
   },
   "status": "fiable",
   "supplier_name": {
@@ -25,7 +25,7 @@
     "value": "2026-05-28",
     "status": "fiable",
     "candidate": null,
-    "evidence": "Date d'émission : 28 mai 2026",
+    "evidence": "28 mai 2026",
     "warnings": []
   },
   "currency": "EUR",
@@ -156,7 +156,7 @@
       "value": 1167.4,
       "status": "fiable",
       "candidate": null,
-      "evidence": "Total H.T. | 1 167,40 €",
+      "evidence": "1 167,40 €",
       "warnings": []
     },
     "vat_rate": {
@@ -177,7 +177,7 @@
       "value": 1400.88,
       "status": "fiable",
       "candidate": null,
-      "evidence": "TOTAL T.T.C. | 1 400,88 €",
+      "evidence": "1 400,88 €",
       "warnings": []
     }
   },

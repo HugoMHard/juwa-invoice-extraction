@@ -2,22 +2,20 @@
   "source": {
     "file": "facture_2_studio_botanica.pdf",
     "pages": 1,
-    "ocr_model": "gemini-3.5-flash",
-    "llm_model": "gemini-3.5-flash",
-    "extracted_at": "2026-12-11T16:23:16.408Z"
+    "ocr_model": "Gemini gemini-3.5-flash-lite",
+    "llm_model": "gemini-3.5-flash-lite",
+    "extracted_at": "2026-12-12T19:51:36.850Z"
   },
   "status": "a_verifier",
   "supplier_name": {
-    "value": null,
-    "status": "a_verifier",
-    "candidate": "STUDIO BOTANICA",
-    "evidence": "STUDIO BOTANICA",
-    "warnings": [
-      "lecture incertaine (Deux noms d'émetteur coexistent sur le document : STUDIO BOTANICA en en-tête et Lou Huet — Micro-entreprise.)"
-    ]
+    "value": "Lou Huet (STUDIO BOTANICA)",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "STUDIO BOTANICA\n...\nLou Huet — Micro-entreprise",
+    "warnings": []
   },
   "invoice_number": {
-    "value": "2026-087",
+    "value": "n° 2026-087",
     "status": "fiable",
     "candidate": null,
     "evidence": "n° 2026-087",
@@ -85,12 +83,12 @@
         "warnings": []
       },
       "line_total": {
-        "value": null,
+        "value": 285,
         "status": "a_verifier",
-        "candidate": 285,
+        "candidate": null,
         "evidence": "285€",
         "warnings": [
-          "lecture incertaine (Calcul imprimé incorrect (95 * 4 = 380, mais 285 est imprimé).)"
+          "Ligne 2 : 4,00 × 95,00 = 380,00, mais le document indique 285,00"
         ]
       }
     },
@@ -158,16 +156,18 @@
   "totals": {
     "total_ht": {
       "value": 1040,
-      "status": "fiable",
+      "status": "a_verifier",
       "candidate": null,
       "evidence": "1 040€",
-      "warnings": []
+      "warnings": [
+        "La somme des lignes fait 925,00, mais le total HT indiqué est 1 040,00"
+      ]
     },
     "vat_rate": {
       "value": 20,
       "status": "fiable",
       "candidate": null,
-      "evidence": "20%",
+      "evidence": "TVA 20%",
       "warnings": []
     },
     "vat_amount": {
@@ -187,18 +187,18 @@
   },
   "warnings": [
     {
-      "path": "supplier_name",
-      "level": "a_verifier",
-      "message": "Fournisseur : lecture incertaine (Deux noms d'émetteur coexistent sur le document : STUDIO BOTANICA en en-tête et Lou Huet — Micro-entreprise.)"
-    },
-    {
       "path": "lines[1].line_total",
       "level": "a_verifier",
-      "message": "Ligne 2, total : lecture incertaine (Calcul imprimé incorrect (95 * 4 = 380, mais 285 est imprimé).)"
+      "message": "Ligne 2 : 4,00 × 95,00 = 380,00, mais le document indique 285,00"
+    },
+    {
+      "path": "totals.total_ht",
+      "level": "a_verifier",
+      "message": "La somme des lignes fait 925,00, mais le total HT indiqué est 1 040,00"
     }
   ],
   "document_remarks": [
-    "Erreur d'incohérence de calcul sur la ligne 'Taille de haies et évacuation' : Prix unit. HT 95€ * Quantité 4 devrais égaler 380€, mais le total affiché est 285€."
+    "Le nom du fournisseur est composé de la dénomination légale Lou Huet et de l'enseigne STUDIO BOTANICA."
   ],
-  "ocr_text": "# STUDIO BOTANICA\n· paysagisme & entretien d'espaces verts ·\n\n# Facture\n\n**Lou Huet — Micro-entreprise**  \n07 61 44 28 90  \nhello@louhuet.fr  \nSIREN : 988 998 989  \n\n**Numéro :** n° 2026-087  \n**Date :** 03/06/26  \n**Chantier :** Siège social — parvis  \n\n| DESCRIPTION | PRIX HT | QUANTITÉ | TOTAL |\n| --- | --- | --- | --- |\n| Tonte et débroussaillage (1 200 m²) | 320€ | 1 | 320€ |\n| Taille de haies et évacuation | 95€ | 4 | 285€ |\n| Plantation massifs (fourniture incluse) | 140€ | 1 | 140€ |\n| Traitement phytosanitaire doux | 60€ | 3 | 180€ |\n| **TOTAL HT** | | | **1 040€** |\n| **TVA 20%** | | | **208€** |\n| **TOTAL** | | | **1 248€** |\n\n**Mode de paiement :** virement  \n**Date d'échéance :** 03/07/26  \n\nTVA non applicable ? Non — TVA 20 %  \nMerci de votre confiance !\n\n---\n07 61 44 28 90 · 9 chemin des Serres, 84000 Avignon · bonjour@studiobotanica.fr · studiobotanica.fr"
+  "ocr_text": "STUDIO BOTANICA\n· paysagisme & entretien d'espaces verts ·\n\nFacture\n\nLou Huet — Micro-entreprise\n07 61 44 28 90\nhello@louhuet.fr\nSIREN : 988 998 989\n\nNuméro : n° 2026-087\nDate : 03/06/26\nChantier : Siège social — parvis\n\n| DESCRIPTION | PRIX HT | QUANTITÉ | TOTAL |\n| --- | --- | --- | --- |\n| Tonte et débroussaillage (1 200 m²) | 320€ | 1 | 320€ |\n| Taille de haies et évacuation | 95€ | 4 | 285€ |\n| Plantation massifs (fourniture incluse) | 140€ | 1 | 140€ |\n| Traitement phytosanitaire doux | 60€ | 3 | 180€ |\n| **TOTAL HT** | | | **1 040€** |\n| **TVA 20%** | | | **208€** |\n| **TOTAL** | | | **1 248€** |\n\nMode de paiement : virement\nDate d'échéance : 03/07/26\n\nTVA non applicable ? Non — TVA 20 %\nMerci de votre confiance !\n\n07 61 44 28 90 · 9 chemin des Serres, 84000 Avignon · bonjour@studiobotanica.fr · studiobotanica.fr"
 }

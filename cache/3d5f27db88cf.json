@@ -1,0 +1,187 @@
+{
+  "source": {
+    "file": "facture_4_hydrofluid_encodage.pdf",
+    "pages": 1,
+    "ocr_model": "gemini-3.5-flash",
+    "llm_model": "gemini-3.5-flash",
+    "extracted_at": "2026-12-12T19:39:31.619Z"
+  },
+  "status": "fiable",
+  "supplier_name": {
+    "value": "HYDROFLUID COMPOSANTS",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "HYDROFLUID COMPOSANTS",
+    "warnings": []
+  },
+  "invoice_number": {
+    "value": "HF-2026-1043",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "Facture n° HF-2026-1043",
+    "warnings": []
+  },
+  "invoice_date": {
+    "value": "2026-05-28",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "28 mai 2026",
+    "warnings": []
+  },
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": {
+        "value": "HF-EL220 — Électrovanne 4/3 centre fermé 220 V",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "HF-EL220 — Électrovanne 4/3 centre fermé 220 V",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 3,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "3",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 187.4,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "187,40 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 562.2,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "562,20 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "HF-FP60 — Filtre pression 60 µm avec indicateur",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "HF-FP60 — Filtre pression 60 µm avec indicateur",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 5,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "5",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 42.9,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "42,90 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 214.5,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "214,50 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "HF-FLEX12 — Flexible hydraulique 1/2\" long. 1,5 m",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "HF-FLEX12 — Flexible hydraulique 1/2\" long. 1,5 m",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 10,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "10",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 26.35,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "26,35 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 263.5,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "263,50 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "HF-MANO100 — Manomètre glycérine 0-250 bar Ø100",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "HF-MANO100 — Manomètre glycérine 0-250 bar Ø100",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 4,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "4",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 31.8,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "31,80 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 127.2,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "127,20 €",
+        "warnings": []
+      }
+    }
+  ],
+  "totals": {
+    "total_ht": {
+      "value": 1167.4,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "1 167,40 €",
+      "warnings": []
+    },
+    "vat_rate": {
+      "value": 20,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "TVA 20 %",
+      "warnings": []
+    },
+    "vat_amount": {
+      "value": 233.48,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "233,48 €",
+      "warnings": []
+    },
+    "total_ttc": {
+      "value": 1400.88,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "1 400,88 €",
+      "warnings": []
+    }
+  },
+  "warnings": [],
+  "document_remarks": [],
+  "ocr_text": "**HYDROFLUID COMPOSANTS**\nDistribution de composants hydrauliques · 31 rue de l'Étang, 42160 Andrézieux-Bouthéon\n04 77 55 09 30 · facturation@hydrofluid.fr · SIRET 452 761 803 00044\n\n**FACTURE**\n\n---\n\n**Facture n° HF-2026-1043**\n\nDate d'émission : 28 mai 2026 — Échéance : 30 jours fin de mois\n\nCLIENT\nGARNIER Industrie — Service Achats\n14 rue de l'Artisanat, 38300 Bourgoin-Jallieu\n\n---\n\n| RÉFÉRENCE / DÉSIGNATION | QTÉ | P.U. H.T. | TOTAL H.T. |\n| :--- | :---: | :---: | :---: |\n| HF-EL220 — Électrovanne 4/3 centre fermé 220 V | 3 | 187,40 € | 562,20 € |\n| HF-FP60 — Filtre pression 60 µm avec indicateur | 5 | 42,90 € | 214,50 € |\n| HF-FLEX12 — Flexible hydraulique 1/2\" long. 1,5 m | 10 | 26,35 € | 263,50 € |\n| HF-MANO100 — Manomètre glycérine 0-250 bar Ø100 | 4 | 31,80 € | 127,20 € |\n\n<br>\n\n| | |\n| :--- | ---: |\n| **Total H.T.** | **1 167,40 €** |\n| **TVA 20 %** | **233,48 €** |\n| **TOTAL T.T.C.** | **1 400,88 €** |\n\n---\n\nRèglement par virement — IBAN FR76 1027 8073 5900 0204 6180 145 · Escompte : néant\nPénalités de retard : 3 fois le taux légal · Indemnité de recouvrement : 40 €\n\nHydroFluid Composants SAS — RCS Saint-Étienne 452 761 803 — Capital 120 000 €"
+}

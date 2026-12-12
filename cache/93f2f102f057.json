@@ -1,0 +1,217 @@
+{
+  "source": {
+    "file": "facture_1_meca_precision.pdf",
+    "pages": 1,
+    "ocr_model": "Gemini gemini-3.5-flash-lite",
+    "llm_model": "gemini-3.5-flash-lite",
+    "extracted_at": "2026-12-12T19:51:33.160Z"
+  },
+  "status": "fiable",
+  "supplier_name": {
+    "value": "Atelier Méca-Précision SAS",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "Atelier Méca-Précision SAS — Capital 50 000 € — RCS Lyon 512 384 926 — APE 2562B",
+    "warnings": []
+  },
+  "invoice_number": {
+    "value": "FAC-2026-0342",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "N° FAC-2026-0342",
+    "warnings": []
+  },
+  "invoice_date": {
+    "value": "2026-06-12",
+    "status": "fiable",
+    "candidate": null,
+    "evidence": "Émise le 12 juin 2026",
+    "warnings": []
+  },
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": {
+        "value": "Vérin hydraulique double effet VDE-80/45 Course 400 mm — joints Viton, tige chromée",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Vérin hydraulique double effet VDE-80/45\nCourse 400 mm — joints Viton, tige chromée",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 4,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "4",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 486,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "486,00 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 1944,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "1 944,00 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Kit joints d'étanchéité réf. KJ-2214 Compatible pompes série P200",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Kit joints d'étanchéité réf. KJ-2214\nCompatible pompes série P200",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 12,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "12",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 38.5,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "38,50 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 462,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "462,00 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Usinage flasque acier S355 sur plan n° 6612-B Tolérance ±0,02 mm, traitement anticorrosion",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Usinage flasque acier S355 sur plan n° 6612-B\nTolérance ±0,02 mm, traitement anticorrosion",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 6,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "6",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 152,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "152,00 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 912,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "912,00 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Contrôle dimensionnel tridimensionnel Rapport de contrôle fourni (norme ISO 2768-f)",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Contrôle dimensionnel tridimensionnel\nRapport de contrôle fourni (norme ISO 2768-f)",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 1,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "1",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 290,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "290,00 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 290,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "290,00 €",
+        "warnings": []
+      }
+    },
+    {
+      "description": {
+        "value": "Forfait emballage et transport Livraison site Bourgoin-Jallieu, calage bois",
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "Forfait emballage et transport\nLivraison site Bourgoin-Jallieu, calage bois",
+        "warnings": []
+      },
+      "quantity": {
+        "value": 1,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "1",
+        "warnings": []
+      },
+      "unit_price": {
+        "value": 145,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "145,00 €",
+        "warnings": []
+      },
+      "line_total": {
+        "value": 145,
+        "status": "fiable",
+        "candidate": null,
+        "evidence": "145,00 €",
+        "warnings": []
+      }
+    }
+  ],
+  "totals": {
+    "total_ht": {
+      "value": 3753,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "3 753,00 €",
+      "warnings": []
+    },
+    "vat_rate": {
+      "value": 20,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "TVA 20 %",
+      "warnings": []
+    },
+    "vat_amount": {
+      "value": 750.6,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "750,60 €",
+      "warnings": []
+    },
+    "total_ttc": {
+      "value": 4503.6,
+      "status": "fiable",
+      "candidate": null,
+      "evidence": "4 503,60 €",
+      "warnings": []
+    }
+  },
+  "warnings": [],
+  "document_remarks": [],
+  "ocr_text": "ATELIER MÉCA-PRÉCISION\nUsinage de précision · Pièces hydrauliques · Sous-traitance industrielle\n45 avenue des Frères Lumière, 69008 Lyon · 04 72 15 88 20 · compta@meca-precision.fr\nSIRET : 512 384 926 00031 · TVA FR46512384926\n\nFACTURE\nN° FAC-2026-0342\nÉmise le 12 juin 2026 · Échéance : 12 juillet 2026\n\nFACTURÉ À\nGARNIER Industrie\nService Achats — Mme Delphine Rey\n14 rue de l'Artisanat, 38300 Bourgoin-Jallieu\n\nRÉFÉRENCE COMMANDE\nBC-GARNIER-2026-118\n\n| DÉSIGNATION | QTÉ | P.U. H.T. | TOTAL H.T. |\n| :--- | :---: | :---: | :---: |\n| **Vérin hydraulique double effet VDE-80/45**<br>Course 400 mm — joints Viton, tige chromée | 4 | 486,00 € | 1 944,00 € |\n| **Kit joints d'étanchéité réf. KJ-2214**<br>Compatible pompes série P200 | 12 | 38,50 € | 462,00 € |\n| **Usinage flasque acier S355 sur plan n° 6612-B**<br>Tolérance ±0,02 mm, traitement anticorrosion | 6 | 152,00 € | 912,00 € |\n| **Contrôle dimensionnel tridimensionnel**<br>Rapport de contrôle fourni (norme ISO 2768-f) | 1 | 290,00 € | 290,00 € |\n| **Forfait emballage et transport**<br>Livraison site Bourgoin-Jallieu, calage bois | 1 | 145,00 € | 145,00 € |\n\n| Total H.T. | 3 753,00 € |\n| :--- | ---: |\n| TVA 20 % | 750,60 € |\n| **TOTAL T.T.C.** | **4 503,60 €** |\n\nRèglement par virement — IBAN FR76 3000 4028 3700 0101 2345 678 · BIC BNPAFRPPXXX\nPénalités de retard : 3 fois le taux légal · Indemnité forfaitaire de recouvrement : 40 €\nEscompte pour paiement anticipé : néant · TVA sur les débits\n\nAtelier Méca-Précision SAS — Capital 50 000 € — RCS Lyon 512 384 926 — APE 2562B"
+}

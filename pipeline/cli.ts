@@ -1,16 +1,19 @@
 /**
- * Pipeline B1 : PDF -> lecture OCR (Gemini) -> LLM structured output -> Zod -> contrôles -> JSON
+ * Pipeline B1 : PDF -> OCR -> LLM -> LLM structured output -> Zod -> contrôles -> JSON
  * Usage : npm run extract [-- fichier1.pdf fichier2.pdf ...]   (par défaut : invoices/*.pdf)
  */
 import "dotenv/config";
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { basename, join } from "node:path";
+import { createHash } from "node:crypto";
+import { basename, dirname, join } from "node:path";
 import { checkInvoice } from "./checks.ts";
-import { extractInvoice, LLM_MODEL, OCR_MODEL, ocrPdf } from "./gemini.ts";
+import { extractInvoice } from "./llm.ts";
+import { API_TIMEOUT_S, pickProvider, type Provider } from "./providers.ts";
 import { InvoiceResult, type AnyField } from "./schema.ts";
 
 const OUT_DIR = "out";
+const CACHE_DIR = "cache"; // versionné : dernier résultat valide de chaque PDF (clé = empreinte du fichier)
 const WEB_DATA = "web/public/data";
 const WEB_PDFS = "web/public/pdfs";
 
@@ -29,33 +32,59 @@ function show(f: AnyField): string {
   return f.status === "a_verifier" ? c.orange(`${v} ⚠`) : String(v);
 }
 
-async function processFile(path: string): Promise<InvoiceResult> {
-  const name = basename(path, ".pdf");
-  const cachePath = join(OUT_DIR, `${name}.ocr.json`);
+/** Identifiant du fichier = empreinte de son contenu : même PDF, même ID, quel que soit son nom. */
+const fileId = async (path: string) => createHash("sha256").update(await readFile(path)).digest("hex").slice(0, 12);
 
-  // L'OCR est mis en cache : relancer le script ne refait pas payer l'OCR.
-  let ocr: { pages: string[]; model: string };
-  if (existsSync(cachePath)) {
-    ocr = JSON.parse(await readFile(cachePath, "utf8"));
-    console.log(c.dim("  OCR : depuis le cache"));
-  } else {
-    ocr = await ocrPdf(path);
-    await writeFile(cachePath, JSON.stringify(ocr, null, 2));
-    console.log(c.dim(`  OCR : ${ocr.pages.length} page(s) lue(s)`));
-  }
-  const ocrText = ocr.pages.join("\n\n");
-
-  const llm = await extractInvoice(ocrText);
+/** Appel API réel : lecture OCR puis sortie structurée. */
+async function extractLive(provider: Provider, path: string): Promise<InvoiceResult> {
+  const pages = await provider.ocr(path);
+  console.log(c.dim(`  OCR : ${pages.length} page(s) lue(s)`));
+  const ocrText = pages.join("\n\n");
+  const llm = await extractInvoice(provider, ocrText);
   console.log(c.dim("  LLM : sortie structurée valide (Zod)"));
+  return InvoiceResult.parse(
+    checkInvoice(llm, ocrText, {
+      file: basename(path),
+      pages: pages.length,
+      ocr_model: `${provider.name} ${provider.ocrModel}`,
+      llm_model: provider.llmModel,
+      extracted_at: new Date().toISOString(),
+    }),
+  );
+}
 
-  const result = checkInvoice(llm, ocrText, {
-    file: basename(path),
-    pages: ocr.pages.length,
-    ocr_model: ocr.model ?? OCR_MODEL,
-    llm_model: LLM_MODEL,
-    extracted_at: new Date().toISOString(),
-  });
-  return InvoiceResult.parse(result); // validation finale du JSON livré
+const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
+// Erreurs de configuration (clé, modèle, requête) : réessayer ne servirait à rien.
+const isFatal = (err: unknown) =>
+  [400, 401, 403, 404].includes((err as { status?: number }).status ?? 0) || /PerDay|per day/i.test((err as Error).message); // quota journalier : attendre 20-60 s ne sert à rien
+
+/**
+ * On passe toujours par l'API (pour une démo en direct). Si elle échoue ou ne répond pas à temps :
+ *  - un résultat en cache existe pour ce fichier -> on le sert tout de suite, signalé comme tel ;
+ *  - sinon on réessaie après 20, 40 puis 60 s (quota de requêtes du palier gratuit).
+ */
+async function processFile(provider: Provider, path: string): Promise<InvoiceResult> {
+  const cachePath = join(CACHE_DIR, `${await fileId(path)}.json`);
+  const cached = existsSync(cachePath) ? InvoiceResult.parse(JSON.parse(await readFile(cachePath, "utf8"))) : null;
+  const delays = cached ? [] : [20, 40, 60];
+
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = await extractLive(provider, path);
+      await mkdir(dirname(cachePath), { recursive: true });
+      await writeFile(cachePath, JSON.stringify(result, null, 2));
+      return result;
+    } catch (err) {
+      const reason = (err as Error).name === "TimeoutError" || (err as Error).name === "AbortError" ? `pas de réponse en ${API_TIMEOUT_S} s` : (err as Error).message.slice(0, 160);
+      if (cached && !isFatal(err)) {
+        console.log(c.orange(`  ↩ API indisponible (${reason}) : résultat du cache (${cached.source.extracted_at.slice(0, 16).replace("T", " ")})`));
+        return { ...cached, source: { ...cached.source, fallback_reason: reason } };
+      }
+      if (isFatal(err) || attempt >= delays.length) throw err;
+      console.log(c.orange(`  ↻ API indisponible (${reason}) : nouvel essai dans ${delays[attempt]} s`));
+      await wait(delays[attempt]!);
+    }
+  }
 }
 
 function printResult(r: InvoiceResult) {
@@ -82,10 +111,13 @@ async function main() {
   const indexPath = join(WEB_DATA, "index.json");
   const index = new Set<string>(existsSync(indexPath) ? JSON.parse(await readFile(indexPath, "utf8")) : []);
 
+  const provider = pickProvider();
+  console.log(c.dim(`Fournisseur : ${provider.name} (OCR ${provider.ocrModel}, LLM ${provider.llmModel})`));
+
   for (const file of files) {
     console.log(c.bold(`\n▶ ${basename(file)}`));
     try {
-      const result = await processFile(file);
+      const result = await processFile(provider, file);
       printResult(result);
       const json = JSON.stringify(result, null, 2);
       const name = basename(file, ".pdf");
