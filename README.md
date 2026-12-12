@@ -9,13 +9,17 @@ PDF ──► lecture OCR (Gemini) ──► texte (markdown) ──► LLM en s
 Prérequis : Node.js 20 ou plus, et une clé API Gemini gratuite ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 
 ```bash
+git clone git@github.com:HugoMHard/juwa-invoice-extraction.git
+cd juwa-invoice-extraction
 npm install
 cp .env.example .env        # puis renseigner GEMINI_API_KEY dans .env (jamais commité)
-npm run extract             # traite invoices/*.pdf et affiche le résultat dans le terminal
-npm run dev                 # ouvre l'interface sur http://localhost:5173
+npm run extract             # traite invoices/*.pdf, affiche le résultat dans le terminal (B1)
+npm run dev                 # interface sur http://localhost:5173 (B2)
 ```
 
-Pour traiter un autre document : `npm run extract -- chemin/vers/facture.pdf`, puis recharger l'interface.
+- **Voir l'interface sans clé API :** les résultats des 4 factures d'exemple sont déjà dans le dépôt (`web/public/data/`). `npm install` puis `npm run dev` suffisent.
+- **Traiter un autre document :** `npm run extract -- chemin/vers/facture.pdf`, puis recharger l'interface.
+- **Vérifier le typage :** `npm run typecheck`.
 
 ## B1 · Le pipeline (`pipeline/`)
 
